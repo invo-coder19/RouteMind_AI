@@ -67,14 +67,13 @@ async def log_request(
     """
     from db.engine import get_engine
     from db.models import RequestLog
-    from sqlalchemy.ext.asyncio import AsyncSession
-    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
     ts = timestamp or datetime.now(timezone.utc)
 
     try:
         engine = get_engine()
-        factory = sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
+        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
         async with factory() as session:
             async with session.begin():
                 row = RequestLog(
@@ -123,12 +122,11 @@ async def log_verification(
     """
     from db.engine import get_engine
     from db.models import VerificationLog
-    from sqlalchemy.ext.asyncio import AsyncSession
-    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
     try:
         engine = get_engine()
-        factory = sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
+        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
         async with factory() as session:
             async with session.begin():
                 row = VerificationLog(

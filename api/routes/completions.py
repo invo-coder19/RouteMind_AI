@@ -15,7 +15,6 @@ next quality tier (medium → high) and notes it in the response.
 """
 from __future__ import annotations
 
-import asyncio
 import logging
 from datetime import datetime, timezone
 from typing import Annotated
@@ -23,7 +22,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
-from api.dependencies import get_app_state, get_request_id, verify_api_key
+from api.dependencies import get_app_state, get_request_id
 from core.exceptions import ProviderError
 from core.router_client import send_request
 from models.registry import get_model, list_models_by_tier

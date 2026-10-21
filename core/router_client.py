@@ -67,15 +67,24 @@ def _get_required_env(key: str) -> str:
         The variable's value as a string.
 
     Raises:
-        EnvironmentError: If the variable is not set or is empty.
+        EnvironmentError: If the variable is not set, is empty, or still
+                          contains a placeholder value from .env.
     """
     value = os.getenv(key, "").strip()
     if not value:
         raise EnvironmentError(
-            f"Required environment variable '{key}' is not set. "
-            f"Copy .env.example to .env and fill in your API keys."
+            f"Environment variable '{key}' is not set. "
+            f"Add it to your .env file."
+        )
+    # Detect unfilled placeholder values such as "your_groq_api_key_here"
+    _PLACEHOLDERS = ("your_", "changeme", "replace_me", "sk-placeholder", "<your")
+    if any(value.lower().startswith(p) for p in _PLACEHOLDERS):
+        raise EnvironmentError(
+            f"Environment variable '{key}' contains a placeholder value "
+            f"({value!r}). Replace it with a real API key in your .env file."
         )
     return value
+
 
 
 def _http_timeout() -> float:

@@ -1,25 +1,33 @@
 # =============================================================================
 # config/routing_map.yaml
 # =============================================================================
-# Maps each complexity tier (simple / moderate / complex) to a model_id that
-# must exist in models/registry.py MODEL_REGISTRY.
+# Maps each complexity tier to a model_id from models/registry.py.
 #
-# Edit this file freely — no code changes needed to adjust routing.
-# The model_id values must exactly match the `model_id` field in registry.py.
+# IMPORTANT: The model_id must exactly match a `model_id` field in the
+# MODEL_REGISTRY. Run `GET /v1/models` or `python -c "from models.registry
+# import MODEL_REGISTRY; [print(m.model_id) for m in MODEL_REGISTRY]"` to
+# see all valid IDs.
+#
+# Default configuration uses:
+#   simple   → Ollama llama3.2:3b (local, free — requires `ollama pull llama3.2:3b`)
+#   moderate → Groq  llama-3.1-8b-instant (cloud, very cheap, free tier available)
+#   complex  → Gemini gemini-2.0-flash (cloud, free tier available)
+#
+# If you only have a Groq key, change simple to "llama-3.1-8b-instant" as well.
 # =============================================================================
 
 routing:
   # ─── Simple tier ───────────────────────────────────────────────────────────
   # Factual lookups, definitions, basic Q&A.
-  # Local Ollama model — zero API cost.
+  # Change to "llama-3.1-8b-instant" if Ollama is not running locally.
   simple: "llama3.2:3b"
 
   # ─── Moderate tier ─────────────────────────────────────────────────────────
-  # Summaries, single-step reasoning, comparisons.
-  # Groq's Llama 3.1 8B — fast inference, low cost, hosted.
+  # Summaries, single-step reasoning, comparisons, simple code.
+  # Groq's Llama 3.1 8B — fast, free tier available.
   moderate: "llama-3.1-8b-instant"
 
   # ─── Complex tier ──────────────────────────────────────────────────────────
   # Multi-step reasoning, code generation, architecture design.
-  # Best available cloud model.
+  # Gemini 2.0 Flash — strong quality, free tier at aistudio.google.com.
   complex: "gemini-2.0-flash"

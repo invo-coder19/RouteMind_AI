@@ -39,9 +39,7 @@ from api.routes import completions, models, routing_config, stats, health  # noq
 logger = logging.getLogger("api.main")
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s [%(request_id)s]: %(message)s"
-    if False  # custom filter not set up — simpler format below
-    else "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 
 
