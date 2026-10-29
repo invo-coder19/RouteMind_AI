@@ -19,7 +19,6 @@
 # (This is already included below — uncomment on Linux hosts.)
 # =============================================================================
 
-version: "3.9"
 
 # ---------------------------------------------------------------------------
 # Shared environment — loaded from .env in the project root

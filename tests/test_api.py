@@ -58,23 +58,17 @@ def _make_mock_llm_response(model_id: str = "mock-model", provider: str = "groq"
 
 @pytest.fixture
 def client():
-    """TestClient with mocked lifespan (no real DB or classifier load)."""
-    with (
-        patch("classifier.predict._load_model", return_value=MagicMock()),
-        patch("classifier.predict._load_routing_map", return_value={}),
-        patch("classifier.predict._MODEL", MagicMock()),
-        patch("classifier.predict._ROUTING_MAP", {}),
-    ):
-        from api.main import app
+    """TestClient with mocked classifier (no real model.pkl needed) and no DB."""
+    # classifier.predict is already mocked in conftest.py before any import
+    from api.main import app
+    from api.dependencies import get_app_state
 
-        # Override app state dependency
-        from api.dependencies import get_app_state
-        app.dependency_overrides[get_app_state] = lambda: _MockAppState()
+    app.dependency_overrides[get_app_state] = lambda: _MockAppState()
 
-        with TestClient(app, raise_server_exceptions=False) as c:
-            yield c
+    with TestClient(app, raise_server_exceptions=False) as c:
+        yield c
 
-        app.dependency_overrides.clear()
+    app.dependency_overrides.clear()
 
 
 # ---------------------------------------------------------------------------
@@ -97,7 +91,7 @@ def test_successful_completion(client: TestClient) -> None:
     mock_resp = _make_mock_llm_response()
 
     with (
-        patch("api.routes.completions.classify_and_route",
+        patch("classifier.predict.classify_and_route",
               return_value=("simple", MagicMock(model_id="mock-model", quality_tier="low", provider="groq"))),
         patch("api.routes.completions.send_request", new_callable=AsyncMock, return_value=mock_resp),
         patch("api.routes.completions._background_logging_and_verification", new_callable=AsyncMock),
@@ -168,7 +162,7 @@ def test_provider_failure_triggers_fallback(client: TestClient) -> None:
         return mock_fallback_resp
 
     with (
-        patch("api.routes.completions.classify_and_route",
+        patch("classifier.predict.classify_and_route",
               return_value=("simple", primary_config)),
         patch("api.routes.completions.list_models_by_tier", return_value=[mock_fallback_config]),
         patch("api.routes.completions.send_request", side_effect=side_effect),
@@ -193,7 +187,7 @@ def test_all_providers_fail_returns_502(client: TestClient) -> None:
         raise ProviderError(model_config.provider, ConnectionError("timeout"))
 
     with (
-        patch("api.routes.completions.classify_and_route",
+        patch("classifier.predict.classify_and_route",
               return_value=("simple", primary_config)),
         patch("api.routes.completions.list_models_by_tier", return_value=[fallback_config]),
         patch("api.routes.completions.send_request", side_effect=always_fail),

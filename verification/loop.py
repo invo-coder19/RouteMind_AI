@@ -122,12 +122,38 @@ async def run_verification_loop(
             quality_threshold=quality_threshold,
         )
     except Exception as exc:
-        # Verification failure must never crash the application.
-        # Log and return a synthetic "passed" outcome so storage/escalation is skipped.
+        # Verification failure must never crash the background task.
+        # Return a synthetic "passed" outcome so storage/escalation is skipped
+        # and the background task exits cleanly.
         logger.error(
             "[loop] Verification failed for request_id=%s: %s", request_id, exc
         )
-        raise
+        from verification.comparator import VerificationResult
+        from verification.escalation import EscalationOutcome, EscalationReason
+        from datetime import datetime, timezone
+        synthetic_result = VerificationResult(
+            request_id=request_id,
+            prompt=prompt,
+            cheap_model_id=cheap_response.model_id,
+            reference_model_id=reference_model.model_id,
+            cheap_response=cheap_response,
+            reference_response=cheap_response,  # fallback — same as input
+            quality_score=0.0,
+            judge_justification=f"Verification error: {exc}",
+            passed=False,
+            threshold_used=quality_threshold,
+            timestamp=datetime.now(timezone.utc),
+        )
+        return EscalationOutcome(
+            request_id=request_id,
+            escalated=False,
+            reason=EscalationReason.PASSED,
+            should_deliver_reference=False,
+            reference_response=None,
+            elapsed_seconds=0.0,
+            escalation_window_used=escalation_window,
+            verification_result=synthetic_result,
+        )
 
     # ---------------------------------------------------- 2. escalation decision
     outcome = await maybe_escalate(
@@ -139,6 +165,7 @@ async def run_verification_loop(
     )
 
     # ------------------------------------------------------- 3. persist to DB
+    # 3a. SQLite feedback store (Phase 3) — for retraining pipeline
     try:
         await save_escalation_outcome(
             outcome=outcome,
@@ -150,6 +177,19 @@ async def run_verification_loop(
             "[loop] Failed to save escalation outcome for request_id=%s: %s",
             request_id,
             exc,
+        )
+
+    # 3b. Postgres verification_log (Phase 4) — for dashboard and API stats
+    try:
+        from db.logger import log_verification
+        await log_verification(
+            result=outcome.verification_result,
+            escalated=outcome.escalated,
+        )
+    except Exception as exc:  # noqa: BLE001
+        # Postgres may not be configured — this is non-fatal.
+        logger.debug(
+            "[loop] Postgres verification log skipped for %s: %s", request_id, exc
         )
 
     return outcome

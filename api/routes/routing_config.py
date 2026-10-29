@@ -121,10 +121,14 @@ async def update_routing_config(
     with _ROUTING_MAP_YAML.open("w", encoding="utf-8") as fh:
         yaml.dump(new_config, fh, default_flow_style=False, allow_unicode=True)
 
-    # ── Hot-reload into the running app state ─────────────────────────────
+    # ── Hot-reload into the running app state AND the module singleton ────────
     try:
-        from classifier.predict import _load_routing_map
-        app_state.routing_map = _load_routing_map()
+        import classifier.predict as _predict
+        new_map = _predict._load_routing_map()
+        app_state.routing_map = new_map
+        # Also update the module-level singleton so classify_and_route() uses
+        # the new map immediately — without this the old map is still used.
+        _predict._ROUTING_MAP = new_map
         logger.info("[routing_config] Hot-reload successful: %s", body.routing)
     except Exception as exc:  # noqa: BLE001
         logger.error("[routing_config] Hot-reload failed: %s", exc)

@@ -48,10 +48,11 @@ class StatsResponse(BaseModel):
 async def get_stats() -> StatsResponse:
     """GET /v1/stats — live metrics from the Phase 4 query layer."""
     try:
-        from db.queries import get_baseline_comparison, get_quality_metrics
+        from db.queries import get_baseline_comparison, get_quality_metrics, get_routing_distribution
 
         df_baseline = get_baseline_comparison()
         df_quality = get_quality_metrics(days=365)  # all-time
+        df_routing = get_routing_distribution()
 
         total_actual = float(df_baseline["actual_cost"].sum()) if not df_baseline.empty else 0.0
         total_baseline = float(df_baseline["baseline_cost"].sum()) if not df_baseline.empty else 0.0
@@ -64,10 +65,8 @@ async def get_stats() -> StatsResponse:
             avg_quality = round(float(df_quality["avg_quality"].mean()), 4)
             escalation_rate = round(float(df_quality["escalation_rate"].mean()), 2)
 
-        # Total requests: sum from baseline (has request_count only in cost_time)
-        from db.queries import get_cost_over_time
-        df_cost = get_cost_over_time(days=365)
-        total_requests = int(df_cost["request_count"].sum()) if not df_cost.empty else 0
+        # Total requests: sum from routing distribution (single query, already cached above)
+        total_requests = int(df_routing["request_count"].sum()) if not df_routing.empty else 0
 
         return StatsResponse(
             total_requests=total_requests,

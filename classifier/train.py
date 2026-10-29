@@ -36,7 +36,6 @@ from sklearn.metrics import (
     confusion_matrix,
 )
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import LabelEncoder
 
 # Ensure the project root is on the path when running from any directory.
 _PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent

@@ -22,8 +22,7 @@ import pathlib
 import sys
 
 from dotenv import load_dotenv
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
 _PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
 load_dotenv(_PROJECT_ROOT / ".env")
@@ -72,7 +71,7 @@ def get_engine() -> AsyncEngine:
     return _engine
 
 
-def get_session_factory() -> sessionmaker:
+def get_session_factory() -> async_sessionmaker:
     """Return a factory for async SQLAlchemy sessions.
 
     Usage::
@@ -80,8 +79,8 @@ def get_session_factory() -> sessionmaker:
         async with get_session_factory()() as session:
             # query here
     """
-    return sessionmaker(
-        bind=get_engine(),
+    return async_sessionmaker(
+        get_engine(),
         class_=AsyncSession,
         expire_on_commit=False,
     )

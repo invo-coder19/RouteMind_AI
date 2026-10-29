@@ -186,7 +186,7 @@ def classify_and_route(prompt: str) -> tuple[str, ModelConfig]:
     return tier, model_config
 
 
-def _features_to_input(features: dict) -> "list[dict]":
+def _features_to_input(features: dict) -> "pd.DataFrame":
     """Convert a feature dict to the format expected by sklearn's predict."""
     import pandas as pd
     return pd.DataFrame([features])

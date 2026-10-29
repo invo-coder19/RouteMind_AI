@@ -96,7 +96,7 @@ def get_cost_over_time(days: int = 30) -> pd.DataFrame:
             CAST(SUM(cost_usd) AS FLOAT)        AS total_cost,
             COUNT(*)                            AS request_count
         FROM request_log
-        WHERE timestamp >= NOW() - INTERVAL '%s days'
+        WHERE timestamp >= NOW() - INTERVAL '1 day' * %s
         GROUP BY 1
         ORDER BY 1 ASC
     """
@@ -223,7 +223,7 @@ def get_quality_metrics(days: int = 30) -> pd.DataFrame:
             CAST(AVG(CASE WHEN v.escalated THEN 1.0 ELSE 0.0 END) * 100 AS FLOAT) AS escalation_rate,
             COUNT(*)                                      AS verification_count
         FROM verification_log v
-        WHERE v.timestamp >= NOW() - INTERVAL '%s days'
+        WHERE v.timestamp >= NOW() - INTERVAL '1 day' * %s
         GROUP BY 1
         ORDER BY 1 ASC
     """
