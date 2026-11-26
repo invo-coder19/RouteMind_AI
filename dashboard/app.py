@@ -25,7 +25,6 @@ import pathlib
 import sys
 
 import plotly.graph_objects as go
-import plotly.express as px
 import streamlit as st
 
 _PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -359,10 +358,7 @@ total_savings  = total_baseline - total_actual
 savings_pct    = (total_savings / total_baseline * 100)    if total_baseline > 0 else 0.0
 total_requests = int(df_cost["request_count"].sum())       if not df_cost.empty else 0
 
-# ── Trend indicator (half-period comparison) ──────────────────────────────
-# TODO: get_baseline_comparison() returns all-time aggregates, not period-split.
-# A per-period trend indicator requires a split query. Mark as TODO until
-# get_baseline_comparison() supports a `days` param.
+# Trend comparison requires a period-split query — left as a future TODO.
 _savings_trend_html = ""  # placeholder — no fabricated trend
 
 h1, h2, h3, h4 = st.columns(4, gap="small")

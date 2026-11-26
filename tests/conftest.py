@@ -49,3 +49,4 @@ if "classifier.predict" not in sys.modules:
         _fake_pkg = types.ModuleType("classifier")
         sys.modules["classifier"] = _fake_pkg
     sys.modules["classifier"].predict = _fake_predict  # type: ignore[attr-defined]
+

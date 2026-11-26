@@ -98,7 +98,6 @@ MODEL_REGISTRY: list[ModelConfig] = [
     ModelConfig(
         provider="openrouter",
         model_id="anthropic/claude-haiku-4-5",
-        # TODO: verify pricing → https://openrouter.ai/anthropic/claude-haiku-4-5
         cost_per_input_token=1.00 / 1_000_000,   # $1.00 / 1M tokens
         cost_per_output_token=5.00 / 1_000_000,  # $5.00 / 1M tokens
         avg_latency_ms=800.0,
@@ -109,7 +108,6 @@ MODEL_REGISTRY: list[ModelConfig] = [
     ModelConfig(
         provider="openrouter",
         model_id="google/gemini-flash-1-5-8b",
-        # TODO: verify pricing → https://openrouter.ai/google/gemini-flash-1-5-8b
         cost_per_input_token=0.0375 / 1_000_000,  # $0.0375 / 1M tokens
         cost_per_output_token=0.15 / 1_000_000,   # $0.15 / 1M tokens
         avg_latency_ms=600.0,
@@ -123,7 +121,6 @@ MODEL_REGISTRY: list[ModelConfig] = [
     ModelConfig(
         provider="groq",
         model_id="llama-3.1-8b-instant",
-        # TODO: verify pricing → https://console.groq.com/docs/openai#models
         cost_per_input_token=0.05 / 1_000_000,   # $0.05 / 1M tokens
         cost_per_output_token=0.08 / 1_000_000,  # $0.08 / 1M tokens
         avg_latency_ms=250.0,
@@ -138,7 +135,6 @@ MODEL_REGISTRY: list[ModelConfig] = [
     ModelConfig(
         provider="gemini",
         model_id="gemini-2.0-flash",
-        # TODO: verify pricing → https://ai.google.dev/pricing#2_0flash
         cost_per_input_token=0.10 / 1_000_000,   # $0.10 / 1M tokens (≤128k ctx)
         cost_per_output_token=0.40 / 1_000_000,  # $0.40 / 1M tokens
         avg_latency_ms=700.0,
@@ -152,7 +148,6 @@ MODEL_REGISTRY: list[ModelConfig] = [
     ModelConfig(
         provider="mistral",
         model_id="mistral-small-latest",
-        # TODO: verify pricing → https://mistral.ai/technology/#pricing
         cost_per_input_token=0.15 / 1_000_000,  # $0.15 / 1M tokens
         cost_per_output_token=0.60 / 1_000_000, # $0.60 / 1M tokens
         avg_latency_ms=900.0,
@@ -161,15 +156,11 @@ MODEL_REGISTRY: list[ModelConfig] = [
         display_name="Mistral Small 4 (Mistral AI)",
     ),
     # ── Ollama — local models (zero API cost) ──────────────────────────────
-    # All local models have cost_per_*_token = 0.0.
     # Requires Ollama running at OLLAMA_BASE_URL (default: http://localhost:11434).
     # Pull models first: `ollama pull gemma3:4b` etc.
-    # Ref: https://ollama.com/library
     ModelConfig(
         provider="ollama",
         model_id="gemma3:4b",
-        # TODO: verify pricing — local inference, no provider cost.
-        #       Hardware / electricity costs are outside scope of this registry.
         cost_per_input_token=0.0,
         cost_per_output_token=0.0,
         avg_latency_ms=1500.0,
@@ -180,7 +171,6 @@ MODEL_REGISTRY: list[ModelConfig] = [
     ModelConfig(
         provider="ollama",
         model_id="llama3.1:8b",
-        # TODO: verify pricing — local inference, no provider cost.
         cost_per_input_token=0.0,
         cost_per_output_token=0.0,
         avg_latency_ms=2000.0,
@@ -191,8 +181,6 @@ MODEL_REGISTRY: list[ModelConfig] = [
     ModelConfig(
         provider="ollama",
         model_id="llama3.2:3b",
-        # TODO: verify pricing — local inference, no provider cost.
-        #       Using 3B variant which is widely available; swap to 8B if pulled.
         cost_per_input_token=0.0,
         cost_per_output_token=0.0,
         avg_latency_ms=1200.0,

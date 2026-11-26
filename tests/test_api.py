@@ -133,7 +133,6 @@ def test_force_model_override(client: TestClient) -> None:
 
 def test_invalid_force_model(client: TestClient) -> None:
     """force_model with unknown model_id should return 422."""
-    from models.registry import get_model as real_get_model
     with patch("api.routes.completions.get_model", side_effect=KeyError("no-such-model")):
         resp = client.post(
             "/v1/completions",

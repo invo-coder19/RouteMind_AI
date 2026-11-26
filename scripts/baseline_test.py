@@ -55,7 +55,6 @@ if str(_PROJECT_ROOT) not in sys.path:
 from core.exceptions import ProviderError
 from core.router_client import send_request
 from models.registry import MODEL_REGISTRY, ModelConfig
-from models.response import LLMResponse
 
 # ---------------------------------------------------------------------------
 # Logging configuration
@@ -235,7 +234,7 @@ async def _run_single(
     }
 
     try:
-        response: LLMResponse = await send_request(
+        response = await send_request(
             prompt=prompt_entry["text"],
             model_config=model_config,
             system_prompt="You are a helpful, concise assistant.",

@@ -86,7 +86,6 @@ def _get_required_env(key: str) -> str:
     return value
 
 
-
 def _http_timeout() -> float:
     """Return the configured HTTP timeout in seconds (default 60)."""
     try:

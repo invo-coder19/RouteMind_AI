@@ -40,7 +40,6 @@ classifier will accumulate enough signal to route it to 'complex'.
 from __future__ import annotations
 
 import csv
-import io
 import logging
 import pathlib
 import subprocess
