@@ -33,7 +33,7 @@ from __future__ import annotations
 import logging
 import pathlib
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 _PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
@@ -49,6 +49,7 @@ from verification.comparator import (  # noqa: E402
 from verification.escalation import (  # noqa: E402
     ESCALATION_WINDOW_SECONDS,
     EscalationOutcome,
+    EscalationReason,
     maybe_escalate,
 )
 from verification.feedback_store import save_escalation_outcome  # noqa: E402
@@ -123,14 +124,11 @@ async def run_verification_loop(
         )
     except Exception as exc:
         # Verification failure must never crash the background task.
-        # Return a synthetic "passed" outcome so storage/escalation is skipped
-        # and the background task exits cleanly.
+        # Return a synthetic non-escalated outcome so storage/escalation is
+        # skipped and the background task exits cleanly.
         logger.error(
             "[loop] Verification failed for request_id=%s: %s", request_id, exc
         )
-        from verification.comparator import VerificationResult
-        from verification.escalation import EscalationOutcome, EscalationReason
-        from datetime import datetime, timezone
         synthetic_result = VerificationResult(
             request_id=request_id,
             prompt=prompt,

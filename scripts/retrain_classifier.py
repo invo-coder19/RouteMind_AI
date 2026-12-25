@@ -101,7 +101,8 @@ def _read_last_retrain_time() -> datetime:
     if _TIMESTAMP_FILE.exists():
         ts_str = _TIMESTAMP_FILE.read_text(encoding="utf-8").strip()
         try:
-            return datetime.fromisoformat(ts_str).replace(tzinfo=timezone.utc)
+            dt = datetime.fromisoformat(ts_str)
+            return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
         except ValueError:
             logger.warning("Could not parse timestamp file — using epoch.")
     return datetime(1970, 1, 1, tzinfo=timezone.utc)

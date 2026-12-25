@@ -153,7 +153,8 @@ def _question_mark_count(text: str) -> int:
 
 def _sentence_count(text: str) -> int:
     """Approximate number of sentences (split on . ! ?)."""
-    return max(1, len(re.split(r"[.!?]+", text.strip())))
+    parts = [s for s in re.split(r"[.!?]+", text.strip()) if s.strip()]
+    return max(1, len(parts))
 
 
 def _starts_with_simple(text_lower: str) -> int:

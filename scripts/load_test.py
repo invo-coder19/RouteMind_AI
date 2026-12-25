@@ -39,7 +39,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import pathlib
 import statistics
 import sys
@@ -173,7 +172,7 @@ def summarise(results: list[dict]) -> dict:
         tier_dist[t] = tier_dist.get(t, 0) + 1
 
     p95 = (
-        sorted(latencies)[int(len(latencies) * 0.95)]
+        sorted(latencies)[min(int(len(latencies) * 0.95), len(latencies) - 1)]
         if latencies
         else 0.0
     )

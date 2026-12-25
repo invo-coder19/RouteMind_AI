@@ -10,10 +10,11 @@ Provides:
 """
 from __future__ import annotations
 
+import hmac
 import os
 from typing import TYPE_CHECKING, Annotated
 
-from fastapi import Depends, Header, HTTPException, Request, status
+from fastapi import Header, HTTPException, Request, status
 
 if TYPE_CHECKING:
     from api.main import AppState
@@ -37,15 +38,12 @@ def get_app_state(request: Request) -> "AppState":
 # Optional API-key auth
 # ---------------------------------------------------------------------------
 
-_API_KEY: str | None = os.getenv("API_KEY")
-
-
 async def verify_api_key(
     x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
 ) -> None:
     """FastAPI dependency: enforce ``X-API-Key`` header if ``API_KEY`` env var is set.
 
-    If ``API_KEY`` is not set in the environment, all requests are allowed
+    If ``API_KEY`` is unset or blank in the environment, all requests are allowed
     (convenient for local development without keys).
 
     Raises
@@ -53,9 +51,10 @@ async def verify_api_key(
     HTTPException(403)
         If ``API_KEY`` is configured and the header is missing or wrong.
     """
-    if _API_KEY is None:
+    expected_key = os.getenv("API_KEY", "").strip()
+    if not expected_key:
         return  # auth disabled
-    if x_api_key != _API_KEY:
+    if not x_api_key or not hmac.compare_digest(x_api_key, expected_key):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Invalid or missing X-API-Key header.",

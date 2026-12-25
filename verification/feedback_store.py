@@ -214,7 +214,8 @@ def get_failed_verifications(
 
     import sqlite3
 
-    since_str = since.astimezone(timezone.utc).isoformat()
+    since_utc = since.replace(tzinfo=timezone.utc) if since.tzinfo is None else since.astimezone(timezone.utc)
+    since_str = since_utc.isoformat()
 
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row

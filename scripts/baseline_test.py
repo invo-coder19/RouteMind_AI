@@ -41,7 +41,6 @@ import argparse
 import asyncio
 import csv
 import logging
-import os
 import sys
 from pathlib import Path
 

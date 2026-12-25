@@ -19,7 +19,6 @@ from __future__ import annotations
 import logging
 import os
 import pathlib
-import sys
 
 from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine

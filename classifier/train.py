@@ -30,12 +30,10 @@ import warnings
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
-    ConfusionMatrixDisplay,
     accuracy_score,
     classification_report,
     confusion_matrix,
 )
-from sklearn.pipeline import Pipeline
 
 # Ensure the project root is on the path when running from any directory.
 _PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent

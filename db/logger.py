@@ -65,15 +65,13 @@ async def log_request(
     ------
     Nothing — all exceptions are caught and logged.
     """
-    from db.engine import get_engine
+    from db.engine import get_session_factory
     from db.models import RequestLog
-    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
     ts = timestamp or datetime.now(timezone.utc)
 
     try:
-        engine = get_engine()
-        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        factory = get_session_factory()
         async with factory() as session:
             async with session.begin():
                 row = RequestLog(
@@ -120,13 +118,11 @@ async def log_verification(
     ------
     Nothing — all exceptions are caught and logged.
     """
-    from db.engine import get_engine
+    from db.engine import get_session_factory
     from db.models import VerificationLog
-    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
     try:
-        engine = get_engine()
-        factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        factory = get_session_factory()
         async with factory() as session:
             async with session.begin():
                 row = VerificationLog(

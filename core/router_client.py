@@ -101,6 +101,10 @@ def _http_timeout() -> float:
 class _RetryableHTTPError(Exception):
     """Internal marker exception used by the retry predicate."""
 
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
 
 def _is_retryable(exc: BaseException) -> bool:
     """Return True if the exception should trigger a retry attempt."""
@@ -204,7 +208,7 @@ async def _call_openrouter(
             logger.warning(
                 "OpenRouter returned %s — will retry", response.status_code
             )
-            raise _RetryableHTTPError(f"HTTP {response.status_code}")
+            raise _RetryableHTTPError(f"HTTP {response.status_code}", status_code=response.status_code)
 
         if response.status_code != 200:
             raise ProviderError(
@@ -222,8 +226,8 @@ async def _call_openrouter(
         output_tokens: int = usage.get("completion_tokens", 0)
 
         output_text: str = (
-            raw["choices"][0]["message"]["content"].strip()
-        )
+            raw["choices"][0]["message"]["content"] or ""
+        ).strip()
 
         return LLMResponse(
             output_text=output_text,
@@ -310,7 +314,7 @@ async def _call_groq(
 
         if response.status_code in (429, 503):
             logger.warning("Groq returned %s — will retry", response.status_code)
-            raise _RetryableHTTPError(f"HTTP {response.status_code}")
+            raise _RetryableHTTPError(f"HTTP {response.status_code}", status_code=response.status_code)
 
         if response.status_code != 200:
             raise ProviderError(
@@ -326,7 +330,7 @@ async def _call_groq(
         input_tokens: int = usage.get("prompt_tokens", 0)
         output_tokens: int = usage.get("completion_tokens", 0)
 
-        output_text: str = raw["choices"][0]["message"]["content"].strip()
+        output_text: str = (raw["choices"][0]["message"]["content"] or "").strip()
 
         return LLMResponse(
             output_text=output_text,
@@ -420,7 +424,7 @@ async def _call_gemini(
 
         if response.status_code in (429, 503):
             logger.warning("Gemini returned %s — will retry", response.status_code)
-            raise _RetryableHTTPError(f"HTTP {response.status_code}")
+            raise _RetryableHTTPError(f"HTTP {response.status_code}", status_code=response.status_code)
 
         if response.status_code != 200:
             raise ProviderError(
@@ -520,7 +524,7 @@ async def _call_mistral(
 
         if response.status_code in (429, 503):
             logger.warning("Mistral returned %s — will retry", response.status_code)
-            raise _RetryableHTTPError(f"HTTP {response.status_code}")
+            raise _RetryableHTTPError(f"HTTP {response.status_code}", status_code=response.status_code)
 
         if response.status_code != 200:
             raise ProviderError(
@@ -536,7 +540,7 @@ async def _call_mistral(
         input_tokens: int = usage.get("prompt_tokens", 0)
         output_tokens: int = usage.get("completion_tokens", 0)
 
-        output_text: str = raw["choices"][0]["message"]["content"].strip()
+        output_text: str = (raw["choices"][0]["message"]["content"] or "").strip()
 
         return LLMResponse(
             output_text=output_text,
@@ -621,7 +625,7 @@ async def _call_ollama(
 
         if response.status_code in (429, 503):
             logger.warning("Ollama returned %s — will retry", response.status_code)
-            raise _RetryableHTTPError(f"HTTP {response.status_code}")
+            raise _RetryableHTTPError(f"HTTP {response.status_code}", status_code=response.status_code)
 
         if response.status_code != 200:
             raise ProviderError(
@@ -756,4 +760,16 @@ async def send_request(
     )
 
     handler = _PROVIDER_DISPATCH[provider]
-    return await handler(prompt, model_config, system_prompt, max_tokens)
+    try:
+        return await handler(prompt, model_config, system_prompt, max_tokens)
+    except _RetryableHTTPError as exc:
+        raise ProviderError(
+            provider=provider,
+            original_error=exc,
+            status_code=exc.status_code,
+        ) from exc
+    except EnvironmentError as exc:
+        raise ProviderError(
+            provider=provider,
+            original_error=exc,
+        ) from exc

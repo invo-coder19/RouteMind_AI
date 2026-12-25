@@ -42,7 +42,7 @@ class StatsResponse(BaseModel):
     summary="Aggregate cost and quality metrics",
     description=(
         "Returns headline cost-savings metrics and quality stats from the Postgres "
-        "logging database. Returns zeros if the DB is unreachable."
+        "logging database. Returns 503 if the DB is unreachable."
     ),
 )
 async def get_stats() -> StatsResponse:

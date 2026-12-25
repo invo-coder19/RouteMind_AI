@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import logging
 import pathlib
-import sys
-from typing import Annotated
 
 import yaml
 from fastapi import APIRouter, Depends, HTTPException, status
